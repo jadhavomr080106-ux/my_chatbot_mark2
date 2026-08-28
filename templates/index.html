@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My AI Study Assistant Mark 2</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+
+            margin: 0;
+
+            font-family:
+                Arial,
+                Helvetica,
+                sans-serif;
+
+            background: #f5f7fb;
+
+            color: #202124;
+
+            height: 100vh;
+
+            overflow: hidden;
+        }
+
+        /* ================================
+           APP
+        ================================= */
+
+        .app {
+
+            display: flex;
+
+            width: 100%;
+
+            height: 100vh;
+        }
+
+        /* ================================
+           SIDEBAR
+        ================================= */
+
+        .sidebar {
+
+            width: 280px;
+
+            background: white;
+
+            border-right: 1px solid #e1e4e8;
+
+            display: flex;
+
+            flex-direction: column;
+
+            flex-shrink: 0;
+        }
+
+        .logo {
+
+            padding: 20px;
+
+            font-size: 18px;
+
+            font-weight: 700;
+
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .new-chat {
+
+            margin: 15px;
+
+            padding: 11px;
+
+            border: none;
+
+            border-radius: 9px;
+
+            background: #111827;
+
+            color: white;
+
+            cursor: pointer;
+
+            font-size: 14px;
+        }
+
+        .new-chat:hover {
+
+            opacity: 0.9;
+        }
+
+        .history-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            padding: 0 15px 8px;
+        }
+
+        .sidebar-title {
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            color: #6b7280;
+
+            text-transform: uppercase;
+        }
+
+        .clear-button {
+
+            border: none;
+
+            background: transparent;
+
+            color: #dc2626;
+
+            font-size: 11px;
+
+            cursor: pointer;
+        }
+
+        .clear-button:hover {
+
+            text-decoration: underline;
+        }
+
+        .chat-list {
+
+            flex: 1;
+
+            overflow-y: auto;
+
+            padding: 0 10px;
+        }
+
+        .chat-row {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 5px;
+
+            margin-bottom: 4px;
+        }
+
+        .chat-item {
+
+            flex: 1;
+
+            min-width: 0;
+
+            padding: 10px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            font-size: 14px;
+
+            white-space: nowrap;
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+        }
+
+        .chat-item:hover {
+
+            background: #f1f3f5;
+        }
+
+        .chat-item.active {
+
+            background: #e9eefc;
+
+            font-weight: 600;
+        }
+
+        .delete-chat {
+
+            width: 30px;
+
+            height: 30px;
+
+            border: none;
+
+            background: transparent;
+
+            color: #9ca3af;
+
+            border-radius: 6px;
+
+            cursor: pointer;
+
+            flex-shrink: 0;
+        }
+
+        .delete-chat:hover {
+
+            background: #fee2e2;
+
+            color: #dc2626;
+        }
+
+        /* ================================
+           MAIN
+        ================================= */
+
+        .main {
+
+            flex: 1;
+
+            min-width: 0;
+
+            display: flex;
+
+            flex-direction: column;
+        }
+
+        /* ================================
+           HEADER
+        ================================= */
+
+        .header {
+
+            height: 64px;
+
+            background: white;
+
+            border-bottom: 1px solid #e1e4e8;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 22px;
+        }
+
+        .header-title {
+
+            font-size: 17px;
+
+            font-weight: 700;
+        }
+
+        .status {
+
+            font-size: 12px;
+
+            color: #16a34a;
+        }
+
+        /* ================================
+           PDF BAR
+        ================================= */
+
+        .pdf-bar {
+
+            background: white;
+
+            border-bottom: 1px solid #e1e4e8;
+
+            padding: 10px 18px;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+        }
+
+        .pdf-title {
+
+            font-size: 13px;
+
+            font-weight: 700;
+        }
+
+        .pdf-input {
+
+            font-size: 12px;
+        }
+
+        .upload-button {
+
+            background: #2563eb;
+
+            color: white;
+
+            border: none;
+
+            padding: 8px 13px;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-size: 12px;
+        }
+
+        .upload-button:hover {
+
+            background: #1d4ed8;
+        }
+
+        .delete-all-pdfs {
+
+            background: #fee2e2;
+
+            color: #b91c1c;
+
+            border: none;
+
+            padding: 8px 12px;
+
+            border-radius: 7px;
+
+            cursor: pointer;
+
+            font-size: 12px;
+        }
+
+        .delete-all-pdfs:hover {
+
+            background: #fecaca;
+        }
+
+        .pdf-list {
+
+            display: flex;
+
+            gap: 7px;
+
+            flex-wrap: wrap;
+        }
+
+        .pdf-chip {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 6px;
+
+            background: #f1f5f9;
+
+            border: 1px solid #dbe3ea;
+
+            border-radius: 20px;
+
+            padding: 5px 7px 5px 10px;
+
+            font-size: 11px;
+
+            color: #475569;
+
+            max-width: 300px;
+        }
+
+        .pdf-name {
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+            white-space: nowrap;
+        }
+
+        .delete-pdf {
+
+            border: none;
+
+            background: transparent;
+
+            color: #9ca3af;
+
+            cursor: pointer;
+
+            font-size: 13px;
+
+            padding: 0 2px;
+        }
+
+        .delete-pdf:hover {
+
+            color: #dc2626;
+        }
+
+        /* ================================
+           MESSAGES
+        ================================= */
+
+        .messages {
+
+            flex: 1;
+
+            overflow-y: auto;
+
+            padding: 28px 20px 120px;
+        }
+
+        .message {
+
+            max-width: 900px;
+
+            margin: 0 auto 22px;
+        }
+
+        .message-label {
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            margin-bottom: 7px;
+
+            color: #6b7280;
+        }
+
+        .message.user .message-label {
+
+            color: #2563eb;
+        }
+
+        .message.ai .message-label {
+
+            color: #16a34a;
+        }
+
+        .message-content {
+
+            background: white;
+
+            border: 1px solid #e1e4e8;
+
+            border-radius: 12px;
+
+            padding: 15px 18px;
+
+            line-height: 1.65;
+
+            font-size: 15px;
+
+            overflow-wrap: break-word;
+
+            white-space: normal;
+        }
+
+        .message.user .message-content {
+
+            background: #eef4ff;
+
+            border-color: #dbe7ff;
+        }
+
+        .message-content h1,
+        .message-content h2,
+        .message-content h3 {
+
+            margin-top: 16px;
+
+            margin-bottom: 8px;
+        }
+
+        .message-content h1 {
+
+            font-size: 22px;
+        }
+
+        .message-content h2 {
+
+            font-size: 19px;
+        }
+
+        .message-content h3 {
+
+            font-size: 17px;
+        }
+
+        .message-content p {
+
+            margin: 8px 0;
+        }
+
+        .message-content ul,
+        .message-content ol {
+
+            margin-top: 8px;
+
+            margin-bottom: 8px;
+
+            padding-left: 25px;
+        }
+
+        .message-content li {
+
+            margin: 4px 0;
+        }
+
+        .message-content strong {
+
+            font-weight: 700;
+        }
+
+        .message-content code {
+
+            background: #f1f5f9;
+
+            padding: 2px 5px;
+
+            border-radius: 4px;
+
+            font-family: Consolas, Monaco, monospace;
+        }
+
+        .message-content pre {
+
+            background: #111827;
+
+            color: white;
+
+            padding: 14px;
+
+            border-radius: 8px;
+
+            overflow-x: auto;
+        }
+
+        .source {
+
+            font-size: 11px;
+
+            color: #6b7280;
+
+            margin-top: 6px;
+        }
+
+        /* ================================
+           EMPTY
+        ================================= */
+
+        .empty {
+
+            max-width: 700px;
+
+            margin: 100px auto;
+
+            text-align: center;
+
+            color: #6b7280;
+        }
+
+        .empty h2 {
+
+            color: #111827;
+
+            margin-bottom: 8px;
+        }
+
+        /* ================================
+           LOADING
+        ================================= */
+
+        .loading {
+
+            display: inline-flex;
+
+            gap: 5px;
+
+            align-items: center;
+        }
+
+        .dot {
+
+            width: 6px;
+
+            height: 6px;
+
+            background: #64748b;
+
+            border-radius: 50%;
+
+            animation: blink 1.2s infinite;
+        }
+
+        .dot:nth-child(2) {
+
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+
+            animation-delay: 0.4s;
+        }
+
+        @keyframes blink {
+
+            0%,
+            80%,
+            100% {
+
+                opacity: 0.25;
+            }
+
+            40% {
+
+                opacity: 1;
+            }
+        }
+
+        /* ================================
+           INPUT
+        ================================= */
+
+        .input-area {
+
+            position: fixed;
+
+            bottom: 0;
+
+            left: 280px;
+
+            right: 0;
+
+            background: rgba(245, 247, 251, 0.97);
+
+            padding: 14px 20px 18px;
+
+            border-top: 1px solid #e1e4e8;
+        }
+
+        .input-box {
+
+            max-width: 900px;
+
+            margin: auto;
+
+            display: flex;
+
+            gap: 8px;
+
+            background: white;
+
+            border: 1px solid #cfd6df;
+
+            border-radius: 12px;
+
+            padding: 8px;
+        }
+
+        #messageInput {
+
+            flex: 1;
+
+            border: none;
+
+            outline: none;
+
+            resize: none;
+
+            min-height: 42px;
+
+            max-height: 130px;
+
+            padding: 10px;
+
+            font-size: 15px;
+
+            font-family: inherit;
+        }
+
+        #sendButton {
+
+            align-self: flex-end;
+
+            border: none;
+
+            background: #111827;
+
+            color: white;
+
+            border-radius: 8px;
+
+            padding: 10px 17px;
+
+            cursor: pointer;
+        }
+
+        #sendButton:hover {
+
+            opacity: 0.9;
+        }
+
+        #sendButton:disabled {
+
+            opacity: 0.5;
+
+            cursor: not-allowed;
+        }
+
+        /* ================================
+           MOBILE
+        ================================= */
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+
+                display: none;
+            }
+
+            .input-area {
+
+                left: 0;
+            }
+
+            .messages {
+
+                padding-left: 12px;
+
+                padding-right: 12px;
+            }
+
+            .message-content {
+
+                font-size: 14px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+    <!-- ================================
+         SIDEBAR
+    ================================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            🤖 My AI Study Assistant
+
+        </div>
+
+        <button
+            class="new-chat"
+            onclick="newChat()"
+        >
+            + New Chat
+        </button>
+
+        <div class="history-header">
+
+            <div class="sidebar-title">
+
+                Chat History
+
+            </div>
+
+            <button
+                class="clear-button"
+                onclick="deleteAllChats()"
+            >
+                Clear All
+            </button>
+
+        </div>
+
+        <div
+            id="chatList"
+            class="chat-list"
+        ></div>
+
+    </aside>
+
+
+    <!-- ================================
+         MAIN
+    ================================= -->
+
+    <main class="main">
+
+        <header class="header">
+
+            <div class="header-title">
+
+                My AI Study Assistant Mark 2
+
+            </div>
+
+            <div class="status">
+
+                ● Gemini AI
+
+            </div>
+
+        </header>
+
+
+        <!-- ================================
+             PDF BAR
+        ================================= -->
+
+        <div class="pdf-bar">
+
+            <div class="pdf-title">
+
+                📄 PDFs
+
+            </div>
+
+            <input
+                id="pdfInput"
+                class="pdf-input"
+                type="file"
+                accept=".pdf"
+            >
+
+            <button
+                class="upload-button"
+                onclick="uploadPDF()"
+            >
+                Upload PDF
+            </button>
+
+            <button
+                class="delete-all-pdfs"
+                onclick="deleteAllPDFs()"
+            >
+                Delete All PDFs
+            </button>
+
+            <div
+                id="pdfList"
+                class="pdf-list"
+            ></div>
+
+        </div>
+
+
+        <!-- ================================
+             MESSAGES
+        ================================= -->
+
+        <section
+            id="messages"
+            class="messages"
+        >
+
+            <div class="empty">
+
+                <h2>
+
+                    What do you want to study?
+
+                </h2>
+
+                <p>
+
+                    Ask a question about your engineering subjects.
+
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================
+             INPUT
+        ================================= -->
+
+        <div class="input-area">
+
+            <div class="input-box">
+
+                <textarea
+                    id="messageInput"
+                    placeholder="Ask your question..."
+                    rows="1"
+                ></textarea>
+
+                <button
+                    id="sendButton"
+                    onclick="sendMessage()"
+                >
+                    Send
+                </button>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+    let currentChatId = null;
+
+
+    // =====================================================
+    // SIMPLE MARKDOWN RENDERER
+    // =====================================================
+
+    function renderMarkdown(text) {
+
+        let html = escapeHTML(text);
+
+        html = html.replace(
+            /^### (.*)$/gm,
+            "<h3>$1</h3>"
+        );
+
+        html = html.replace(
+            /^## (.*)$/gm,
+            "<h2>$1</h2>"
+        );
+
+        html = html.replace(
+            /^# (.*)$/gm,
+            "<h1>$1</h1>"
+        );
+
+        html = html.replace(
+            /\*\*(.*?)\*\*/g,
+            "<strong>$1</strong>"
+        );
+
+        html = html.replace(
+            /\*(.*?)\*/g,
+            "<em>$1</em>"
+        );
+
+        html = html.replace(
+            /^- (.*)$/gm,
+            "• $1"
+        );
+
+        html = html.replace(
+            /\n/g,
+            "<br>"
+        );
+
+        return html;
+    }
+
+
+    // =====================================================
+    // ESCAPE HTML
+    // =====================================================
+
+    function escapeHTML(text) {
+
+        const div =
+            document.createElement("div");
+
+        div.textContent = text;
+
+        return div.innerHTML;
+    }
+
+
+    // =====================================================
+    // SCROLL
+    // =====================================================
+
+    function scrollToBottom() {
+
+        const messages =
+            document.getElementById("messages");
+
+        messages.scrollTop =
+            messages.scrollHeight;
+    }
+
+
+    // =====================================================
+    // ADD MESSAGE
+    // =====================================================
+
+    function addMessage(
+        role,
+        content,
+        source = ""
+    ) {
+
+        const messages =
+            document.getElementById("messages");
+
+        const empty =
+            messages.querySelector(".empty");
+
+        if (empty) {
+
+            empty.remove();
+        }
+
+        const wrapper =
+            document.createElement("div");
+
+        wrapper.className =
+            "message " +
+            (role === "user"
+                ? "user"
+                : "ai");
+
+        const label =
+            document.createElement("div");
+
+        label.className =
+            "message-label";
+
+        label.textContent =
+            role === "user"
+                ? "You"
+                : "AI";
+
+        const contentDiv =
+            document.createElement("div");
+
+        contentDiv.className =
+            "message-content";
+
+        if (role === "user") {
+
+            contentDiv.textContent =
+                content;
+
+        } else {
+
+            contentDiv.innerHTML =
+                renderMarkdown(content);
+        }
+
+        wrapper.appendChild(label);
+
+        wrapper.appendChild(contentDiv);
+
+        if (
+            role !== "user" &&
+            source
+        ) {
+
+            const sourceDiv =
+                document.createElement("div");
+
+            sourceDiv.className =
+                "source";
+
+            sourceDiv.textContent =
+                "Source: " + source;
+
+            wrapper.appendChild(sourceDiv);
+        }
+
+        messages.appendChild(wrapper);
+
+        scrollToBottom();
+    }
+
+
+    // =====================================================
+    // CLEAR SCREEN
+    // =====================================================
+
+    function clearMessages() {
+
+        const messages =
+            document.getElementById("messages");
+
+        messages.innerHTML = `
+
+            <div class="empty">
+
+                <h2>
+                    What do you want to study?
+                </h2>
+
+                <p>
+                    Ask a question about your engineering subjects.
+                </p>
+
+            </div>
+
+        `;
+    }
+
+
+    // =====================================================
+    // LOAD CHATS
+    // =====================================================
+
+    async function loadChats() {
+
+        try {
+
+            const response =
+                await fetch("/chats");
+
+            const data =
+                await response.json();
+
+            const chatList =
+                document.getElementById("chatList");
+
+            chatList.innerHTML = "";
+
+            data.chats.forEach(chat => {
+
+                const row =
+                    document.createElement("div");
+
+                row.className =
+                    "chat-row";
+
+                const item =
+                    document.createElement("div");
+
+                item.className =
+                    "chat-item";
+
+                if (
+                    currentChatId ==
+                    chat.id
+                ) {
+
+                    item.classList.add(
+                        "active"
+                    );
+                }
+
+                item.textContent =
+                    chat.title;
+
+                item.title =
+                    chat.title;
+
+                item.onclick =
+                    () => loadChat(chat.id);
+
+                const deleteButton =
+                    document.createElement("button");
+
+                deleteButton.className =
+                    "delete-chat";
+
+                deleteButton.textContent =
+                    "🗑";
+
+                deleteButton.title =
+                    "Delete chat";
+
+                deleteButton.onclick =
+                    (event) => {
+
+                        event.stopPropagation();
+
+                        deleteChat(chat.id);
+                    };
+
+                row.appendChild(item);
+
+                row.appendChild(deleteButton);
+
+                chatList.appendChild(row);
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Could not load chats:",
+                error
+            );
+        }
+    }
+
+
+    // =====================================================
+    // NEW CHAT
+    // =====================================================
+
+    async function newChat() {
+
+        try {
+
+            const response =
+                await fetch(
+                    "/new-chat",
+                    {
+                        method: "POST"
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            currentChatId =
+                data.chat_id;
+
+            clearMessages();
+
+            await loadChats();
+
+        } catch (error) {
+
+            alert(
+                "Could not create a new chat."
+            );
+        }
+    }
+
+
+    // =====================================================
+    // LOAD CHAT
+    // =====================================================
+
+    async function loadChat(chatId) {
+
+        try {
+
+            const response =
+                await fetch(
+                    "/chats/" + chatId
+                );
+
+            const data =
+                await response.json();
+
+            if (!response.ok) {
+
+                alert(
+                    data.error ||
+                    "Could not load chat."
+                );
+
+                return;
+            }
+
+            currentChatId =
+                chatId;
+
+            clearMessages();
+
+            data.messages.forEach(
+                message => {
+
+                    addMessage(
+                        message.role,
+                        message.content,
+                        message.source
+                    );
+                }
+            );
+
+            await loadChats();
+
+        } catch (error) {
+
+            console.error(
+                "Could not load chat:",
+                error
+            );
+        }
+    }
+
+
+    // =====================================================
+    // DELETE ONE CHAT
+    // =====================================================
+
+    async function deleteChat(chatId) {
+
+        const confirmed =
+            confirm(
+                "Delete this chat?"
+            );
+
+        if (!confirmed) {
+
+            return;
+        }
+
+        try {
+
+            const response =
+                await fetch(
+                    "/chats/" + chatId,
+                    {
+                        method: "DELETE"
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            if (!response.ok) {
+
+                alert(
+                    data.error ||
+                    "Could not delete chat."
+                );
+
+                return;
+            }
+
+            if (
+                currentChatId ==
+                chatId
+            ) {
+
+                currentChatId = null;
+
+                clearMessages();
+            }
+
+            await loadChats();
+
+        } catch (error) {
+
+            alert(
+                "Could not delete chat."
+            );
+
+            console.error(error);
+        }
+    }
+
+
+    // =====================================================
+    // DELETE ALL CHATS
+    // =====================================================
+
+    async function deleteAllChats() {
+
+        const confirmed =
+            confirm(
+                "Delete ALL chat history?\n\nThis cannot be undone."
+            );
+
+        if (!confirmed) {
+
+            return;
+        }
+
+        try {
+
+            const response =
+                await fetch(
+                    "/delete-all-chats",
+                    {
+                        method: "POST"
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            if (!response.ok) {
+
+                alert(
+                    data.error ||
+                    "Could not delete chats."
+                );
+
+                return;
+            }
+
+            currentChatId = null;
+
+            clearMessages();
+
+            await loadChats();
+
+        } catch (error) {
+
+            alert(
+                "Could not delete all chats."
+            );
+
+            console.error(error);
+        }
+    }
+
+
+    // =====================================================
+    // SEND MESSAGE
+    // =====================================================
+
+    async function sendMessage() {
+
+        const input =
+            document.getElementById(
+                "messageInput"
+            );
+
+        const button =
+            document.getElementById(
+                "sendButton"
+            );
+
+        const message =
+            input.value.trim();
+
+        if (!message) {
+
+            return;
+        }
+
+        addMessage(
+            "user",
+            message
+        );
+
+        input.value = "";
+
+        input.style.height =
+            "auto";
+
+        button.disabled = true;
+
+        const messages =
+            document.getElementById(
+                "messages"
+            );
+
+        const loadingWrapper =
+            document.createElement(
+                "div"
+            );
+
+        loadingWrapper.className =
+            "message ai";
+
+        loadingWrapper.id =
+            "loadingMessage";
+
+        loadingWrapper.innerHTML = `
+
+            <div class="message-label">
+                AI
+            </div>
+
+            <div class="message-content">
+
+                <div class="loading">
+
+                    <span class="dot"></span>
+
+                    <span class="dot"></span>
+
+                    <span class="dot"></span>
+
+                </div>
+
+            </div>
+
+        `;
+
+        messages.appendChild(
+            loadingWrapper
+        );
+
+        scrollToBottom();
+
+        try {
+
+            const response =
+                await fetch(
+                    "/chat",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            message:
+                                message,
+
+                            chat_id:
+                                currentChatId
+                        })
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            const loading =
+                document.getElementById(
+                    "loadingMessage"
+                );
+
+            if (loading) {
+
+                loading.remove();
+            }
+
+            if (!response.ok) {
+
+                addMessage(
+                    "assistant",
+                    "Error: " +
+                    (
+                        data.error ||
+                        "Something went wrong."
+                    )
+                );
+
+                return;
+            }
+
+            currentChatId =
+                data.chat_id;
+
+            addMessage(
+                "assistant",
+                data.answer,
+                data.source
+            );
+
+            await loadChats();
+
+        } catch (error) {
+
+            const loading =
+                document.getElementById(
+                    "loadingMessage"
+                );
+
+            if (loading) {
+
+                loading.remove();
+            }
+
+            addMessage(
+                "assistant",
+                "Error connecting to the server."
+            );
+
+            console.error(error);
+
+        } finally {
+
+            button.disabled = false;
+
+            input.focus();
+        }
+    }
+
+
+    // =====================================================
+    // ENTER
+    // =====================================================
+
+    document
+        .getElementById("messageInput")
+        .addEventListener(
+            "keydown",
+            function(event) {
+
+                if (
+                    event.key === "Enter" &&
+                    !event.shiftKey
+                ) {
+
+                    event.preventDefault();
+
+                    sendMessage();
+                }
+            }
+        );
+
+
+    // =====================================================
+    // AUTO RESIZE
+    // =====================================================
+
+    document
+        .getElementById("messageInput")
+        .addEventListener(
+            "input",
+            function() {
+
+                this.style.height =
+                    "auto";
+
+                this.style.height =
+                    Math.min(
+                        this.scrollHeight,
+                        130
+                    ) + "px";
+            }
+        );
+
+
+    // =====================================================
+    // UPLOAD PDF
+    // =====================================================
+
+    async function uploadPDF() {
+
+        const input =
+            document.getElementById(
+                "pdfInput"
+            );
+
+        if (
+            !input.files ||
+            !input.files.length
+        ) {
+
+            alert(
+                "Please select a PDF first."
+            );
+
+            return;
+        }
+
+        const file =
+            input.files[0];
+
+        if (
+            !file.name
+                .toLowerCase()
+                .endsWith(".pdf")
+        ) {
+
+            alert(
+                "Please select a PDF file."
+            );
+
+            return;
+        }
+
+        const formData =
+            new FormData();
+
+        formData.append(
+            "file",
+            file
+        );
+
+        try {
+
+            const response =
+                await fetch(
+                    "/upload",
+                    {
+                        method: "POST",
+
+                        body:
+                            formData
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            if (!response.ok) {
+
+                alert(
+                    data.error ||
+                    "Upload failed."
+                );
+
+                return;
+            }
+
+            alert(
+                data.message ||
+                "PDF uploaded successfully."
+            );
+
+            input.value = "";
+
+            await loadPDFs();
+
+        } catch (error) {
+
+            alert(
+                "Could not upload PDF."
+            );
+
+            console.error(error);
+        }
+    }
+
+
+    // =====================================================
+    // LOAD PDFs
+    // =====================================================
+
+    async function loadPDFs() {
+
+        try {
+
+            const response =
+                await fetch("/files");
+
+            const data =
+                await response.json();
+
+            const list =
+                document.getElementById(
+                    "pdfList"
+                );
+
+            list.innerHTML = "";
+
+            data.files.forEach(
+                file => {
+
+                    const chip =
+                        document.createElement(
+                            "div"
+                        );
+
+                    chip.className =
+                        "pdf-chip";
+
+                    const name =
+                        document.createElement(
+                            "span"
+                        );
+
+                    name.className =
+                        "pdf-name";
+
+                    name.textContent =
+                        "📄 " +
+                        file.filename;
+
+                    name.title =
+                        file.filename;
+
+                    const deleteButton =
+                        document.createElement(
+                            "button"
+                        );
+
+                    deleteButton.className =
+                        "delete-pdf";
+
+                    deleteButton.textContent =
+                        "✕";
+
+                    deleteButton.title =
+                        "Delete PDF";
+
+                    deleteButton.onclick =
+                        () => deletePDF(
+                            file.filename
+                        );
+
+                    chip.appendChild(name);
+
+                    chip.appendChild(
+                        deleteButton
+                    );
+
+                    list.appendChild(chip);
+                }
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Could not load PDFs:",
+                error
+            );
+        }
+    }
+
+
+    // =====================================================
+    // DELETE ONE PDF
+    // =====================================================
+
+    async function deletePDF(filename) {
+
+        const confirmed =
+            confirm(
+                "Delete this PDF?\n\n" +
+                filename
+            );
+
+        if (!confirmed) {
+
+            return;
+        }
+
+        try {
+
+            const response =
+                await fetch(
+                    "/delete-file",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            filename:
+                                filename
+                        })
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            if (!response.ok) {
+
+                alert(
+                    data.error ||
+                    "Could not delete PDF."
+                );
+
+                return;
+            }
+
+            await loadPDFs();
+
+        } catch (error) {
+
+            alert(
+                "Could not delete PDF."
+            );
+
+            console.error(error);
+        }
+    }
+
+
+    // =====================================================
+    // DELETE ALL PDFs
+    // =====================================================
+
+    async function deleteAllPDFs() {
+
+        const confirmed =
+            confirm(
+                "Delete ALL uploaded PDFs?\n\nThis cannot be undone."
+            );
+
+        if (!confirmed) {
+
+            return;
+        }
+
+        try {
+
+            const response =
+                await fetch(
+                    "/delete-all-files",
+                    {
+                        method: "POST"
+                    }
+                );
+
+            const data =
+                await response.json();
+
+            if (!response.ok) {
+
+                alert(
+                    data.error ||
+                    "Could not delete PDFs."
+                );
+
+                return;
+            }
+
+            await loadPDFs();
+
+            alert(
+                data.message
+            );
+
+        } catch (error) {
+
+            alert(
+                "Could not delete all PDFs."
+            );
+
+            console.error(error);
+        }
+    }
+
+
+    // =====================================================
+    // INITIAL LOAD
+    // =====================================================
+
+    window.addEventListener(
+        "load",
+        async function() {
+
+            await loadChats();
+
+            await loadPDFs();
+        }
+    );
+
+</script>
+
+</body>
+
+</html>
